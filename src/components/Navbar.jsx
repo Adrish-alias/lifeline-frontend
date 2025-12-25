@@ -1,8 +1,14 @@
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 
 export default function Navbar() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout(); // clears user + token
+    navigate("/login");
+  };
 
   return (
     <nav className="navbar">
@@ -26,10 +32,16 @@ export default function Navbar() {
           </NavLink>
         )}
 
-        {user?.role === "hospital_admin" && (
+        {user?.role === "admin" && (
           <>
             <NavLink to="/admin/requests" className="navbar-link">
               Requests
+            </NavLink>
+            <NavLink to="/admin/accepted" className="navbar-link">
+              Acepted
+            </NavLink>
+            <NavLink to="/admin/rejected" className="navbar-link">
+              Rejected
             </NavLink>
             <NavLink to="/admin/capacity" className="navbar-link">
               Capacity
@@ -41,6 +53,13 @@ export default function Navbar() {
           <NavLink to="/gov/analytics" className="navbar-link">
             Analytics
           </NavLink>
+        )}
+
+        {/* LOGOUT */}
+        {user && (
+          <button className="navbar-link logout-btn" onClick={handleLogout}>
+            Logout
+          </button>
         )}
       </div>
     </nav>

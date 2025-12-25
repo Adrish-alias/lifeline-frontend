@@ -1,81 +1,107 @@
-import { useParams } from "react-router-dom";
-
-const requiredResources = ["ICU", "VENTILATOR"];
-
-const fakeHospitals = [
-  {
-    id: "HOSP001",
-    name: "City Hospital",
-    distanceKm: 4.2,
-    capacity: {
-      ICU: 2,
-      VENTILATOR: 1,
-      OXYGEN: 10
-    }
-  },
-  {
-    id: "HOSP002",
-    name: "Green Valley Hospital",
-    distanceKm: 7.8,
-    capacity: {
-      ICU: 0,
-      VENTILATOR: 2,
-      OXYGEN: 4
-    }
-  },
-  {
-    id: "HOSP003",
-    name: "Metro Care Center",
-    distanceKm: 3.1,
-    capacity: {
-      ICU: 1,
-      VENTILATOR: 0,
-      OXYGEN: 6
-    }
-  }
-];
+import { useEffect, useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { apiRequest } from "../../services/api";
 
 export default function HospitalSearch() {
   const { id } = useParams(); // referral id
+  const navigate = useNavigate();
 
-  const eligibleHospitals = fakeHospitals.filter(hospital =>
-    requiredResources.every(
-      res => hospital.capacity[res] && hospital.capacity[res] > 0
-    )
-  );
+  const [hospitals, setHospitals] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  // 🔹 Fetch referral details + hospitals
+  useEffect(() => {
+    async function fetchHospitals() {
+      try {
+        const referral = await apiRequest(`/referrals/${id}`, {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`
+          }
+        });
+
+        const resources = referral.resources.join(",");
+
+        const hospitals = await apiRequest(
+          `/hospitals/search?resources=${resources}`,
+          {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${localStorage.getItem("token")}`
+            }
+          }
+        );
+
+        setHospitals(hospitals);
+      } catch (err) {
+        setError(err.message || "Failed to load hospitals");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchHospitals();
+  }, [id]);
+
+  // 🔹 Request hospital
+  const handleRequest = async (hospitalId) => {
+    try {
+      await apiRequest(`/referrals/${id}/request`, {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ hospitalId })
+      });
+
+      setSuccess("Referral request sent successfully!");
+
+      // Redirect after short delay
+      setTimeout(() => {
+        navigate("/referral");
+      }, 1200);
+    } catch (err) {
+      alert(err.message || "Failed to request hospital");
+    }
+  };
+
+  if (loading) return <p>Loading hospitals...</p>;
+  if (error) return <p style={{ color: "red" }}>{error}</p>;
 
   return (
     <div className="page-container">
       <h2>Hospital Search</h2>
 
-      <div style={{ marginBottom: "20px" }}>
-        <strong>Referral ID:</strong> {id}<br />
-        <strong>Required Resources:</strong>{" "}
-        {requiredResources.join(", ")}
-      </div>
+      {success && (
+        <div className="success-box">
+          {success}
+        </div>
+      )}
 
-      {eligibleHospitals.length === 0 ? (
-        <p>No hospitals currently meet all requirements.</p>
+      {hospitals.length === 0 ? (
+        <p>No hospitals available for required resources.</p>
       ) : (
-        eligibleHospitals.map(hospital => (
-          <div key={hospital.id} className="hospital-card">
+        hospitals.map((hospital) => (
+          <div key={hospital._id} className="hospital-card">
             <div className="hospital-header">
               <div className="hospital-name">{hospital.name}</div>
-              <div className="distance">
-                {hospital.distanceKm} km away
-              </div>
             </div>
 
             <div className="capacity-list">
-              {requiredResources.map(res => (
-                <span key={res} className="capacity-pill">
-                  {res}: {hospital.capacity[res]}
+              {Object.entries(hospital.capacities).map(([key, val]) => (
+                <span key={key} className="capacity-pill">
+                  {key}: {val}
                 </span>
               ))}
             </div>
 
             <div style={{ marginTop: "12px" }}>
-              <button>Select Hospital</button>
+              <button onClick={() => handleRequest(hospital._id)}>
+                Request Hospital
+              </button>
             </div>
           </div>
         ))

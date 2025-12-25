@@ -7,6 +7,7 @@ import ProtectedRoute from "./auth/ProtectedRoute";
 // Pages
 import Login from "./pages/Login";
 import Unauthorized from "./pages/Unauthorized";
+import HomeRedirect from "./HomeRedirect";
 
 // Layouts
 import DoctorLayout from "./layouts/DoctorLayout";
@@ -20,12 +21,13 @@ import MyReferrals from "./pages/doctor/MyReferrals";
 
 // Referral pages
 import ReferralQueue from "./pages/referral/ReferralQueue";
-import ReferralDetails from "./pages/referral/ReferralDetails";
 import HospitalSearch from "./pages/referral/HospitalSearch";
 
 // Admin pages
 import CapacityManager from "./pages/admin/CapacityManager";
 import IncomingRequests from "./pages/admin/IncomingRequests";
+import AcceptedRequests from "./pages/admin/AcceptedRequests";
+import RejectedRequests from "./pages/admin/RejectedRequests";
 
 // Gov pages
 import Analytics from "./pages/gov/Analytics";
@@ -64,7 +66,6 @@ export default function App() {
             }
           >
             <Route path="queue" element={<ReferralQueue />} />
-            <Route path=":id" element={<ReferralDetails />} />
             <Route path=":id/search" element={<HospitalSearch />} />
             <Route index element={<Navigate to="queue" replace />} />
           </Route>
@@ -80,6 +81,8 @@ export default function App() {
           >
             <Route path="capacity" element={<CapacityManager />} />
             <Route path="requests" element={<IncomingRequests />} />
+            <Route path="accepted" element={<AcceptedRequests />} />
+            <Route path="rejected" element={<RejectedRequests />} />
             <Route index element={<Navigate to="requests" replace />} />
           </Route>
 
@@ -97,8 +100,10 @@ export default function App() {
           </Route>
 
           {/* ---------- Fallbacks ---------- */}
-          <Route path="/" element={<Navigate to="/login" replace />} />
-          <Route path="*" element={<Navigate to="/login" replace />} />
+          <Route path="/" element={<HomeRedirect />} />
+          
+
+
 
         </Routes>
       </AuthProvider>

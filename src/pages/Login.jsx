@@ -25,6 +25,7 @@ export default function Login() {
       localStorage.setItem("token", data.token);
       localStorage.setItem("role", data.user.role);
       localStorage.setItem("hospitalId", data.user.hospitalId || "");
+      localStorage.setItem("hospitalName", data.user.hospitalName || "");
 
       // 🔥 Update context (UI sync)
       login({

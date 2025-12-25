@@ -56,12 +56,6 @@ export default function MyReferrals() {
                   <strong>Urgency:</strong> {ref.urgency}
                 </div>
 
-                <div>
-                  <strong>Hospital:</strong>{" "}
-                  {ref.assignedHospital
-                    ? ref.assignedHospital.name || "Assigned"
-                    : "—"}
-                </div>
 
                 <div className="timestamp">
                   Created:{" "}
